@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mock Exam - Economics Quiz</title>
+  <style>
+    :root {
+      --bg: #f5f7f8;
+      --panel: #ffffff;
+      --ink: #202427;
+      --muted: #667077;
+      --line: #dfe5e8;
+      --accent: #256f5a;
+      --accent-2: #0b8a4b;
+      --accent-soft: #e4f4ed;
+      --warn: #8a4b0b;
+      --warn-soft: #fff4df;
+      --shadow: 0 10px 30px rgba(20, 35, 40, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.45;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: rgba(255, 255, 255, 0.95);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(12px);
+    }
+    .bar {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 14px 18px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      color: var(--accent);
+    }
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: #fff;
+    }
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 8px;
+      min-height: 38px;
+      padding: 8px 12px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .question-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      margin: 14px 0;
+      overflow: hidden;
+    }
+    .question-head {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .question-head strong {
+      color: var(--accent);
+      font-size: 15px;
+    }
+    .status {
+      font-size: 13px;
+      color: var(--muted);
+      min-width: 110px;
+      text-align: right;
+    }
+    .status.correct { color: var(--accent-2); font-weight: 700; }
+    .status.try { color: var(--warn); font-weight: 700; }
+    .question-body { padding: 16px; }
+    .prompt {
+      font-size: 18px;
+      margin: 0 0 14px;
+    }
+    .options {
+      display: grid;
+      gap: 9px;
+    }
+    .option {
+      width: 100%;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+    }
+    .option .letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      background: #eef2f3;
+      color: var(--accent);
+      font-weight: 800;
+    }
+    .option.correct {
+      border-color: var(--accent-2);
+      background: var(--accent-soft);
+    }
+    .option.correct .letter {
+      background: var(--accent-2);
+      color: #fff;
+    }
+    .option.tried {
+      border-color: #e8c27a;
+      background: var(--warn-soft);
+    }
+    .answer-note {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: #125233;
+      font-weight: 700;
+    }
+    .answer-note.show { display: block; }
+    .hint {
+      color: var(--muted);
+      font-size: 14px;
+      margin: 8px 0 0;
+    }
+    @media (max-width: 680px) {
+      .bar { align-items: flex-start; }
+      .stats { width: 100%; }
+      .question-head { align-items: flex-start; }
+      .prompt { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <h1>Mock Exam - Economics Quiz</h1>
+      <div class="stats">
+        <span class="pill" id="score">Corecte: 0/25</span>
+        <span class="pill" id="remaining">Ramase: 25</span>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="controls">
+      <button class="primary" id="shuffleBtn">Amesteca intrebarile</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+    <p class="hint">Cand alegi raspunsul corect, aplicatia il marcheaza verde. Cand alegi gresit, nu iti arata raspunsul corect, doar iti spune sa mai incerci.</p>
+    <section id="quiz"></section>
+  </main>
+  <script>
+    const QUESTIONS = [
+      { n: 1, q: "Expectations about price changes affect:", answer: "B", options: { A: "Costs", B: "Demand", C: "Government policies", D: "Supply only" } },
+      { n: 2, q: "The cross-price elasticity of demand between goods X and Y is negative. What does this imply about the relationship between these two goods?", answer: "C", options: { A: "They are inferior goods", B: "They are unrelated", C: "They are complements", D: "They are both luxury goods" } },
+      { n: 3, q: "A good has an income elasticity of -0.50. Which of the following is the most accurate classification of this good?", answer: "B", options: { A: "Luxury good", B: "Inferior good", C: "Giffen good", D: "Normal good" } },
+      { n: 4, q: "Which of the following would be recorded as a credit item in the UK balance of payments?", answer: "A", options: { A: "UK music rights sold to a US company", B: "Interest paid by a UK firm to a US bank", C: "Purchase of German machinery by a UK firm", D: "Purchase of a house in France by a UK resident" } },
+      { n: 5, q: "When excess supply occurs in a freely functioning market, there is a tendency for", answer: "A", options: { A: "Market price to fall", B: "Market price to rise", C: "Quantity supplied to fall", D: "Quantity supplied to remain static" } },
+      { n: 6, q: "Diminishing marginal returns in production refers to the fact that", answer: "D", options: { A: "Output will increase at an increasing rate as more inputs are hired", B: "The marginal product increases as the quantity of the input increases", C: "The marginal product is constant as the quantity of the input increases", D: "The marginal product decreases as the quantity of the input increases" } },
+      { n: 7, q: "If 12 people are employed to produce a total product of 900 units then the average product is", answer: "C", options: { A: "Unknown", B: "70 units", C: "75 units", D: "90 units" } },
+      { n: 8, q: "A country produces two goods: DVD Players and MP3 Players, the output of each good is measured in million per year. Three points lie on its PPF: A (80 DVD, 80 MP3), B (50 DVD, 100 MP3), C (20 DVD, 110 MP3). What is happening to the marginal opportunity cost of producing extra MP3 players as the country reallocates resources from A to B and then to C?", answer: "B", options: { A: "The marginal opportunity cost remains the same", B: "The marginal opportunity cost is increasing", C: "The marginal opportunity cost is falling", D: "The marginal opportunity cost cannot be calculated" } },
+      { n: 9, q: "If Ben can make 100 pots or 30 watercolours in one year, while Adrian can make 90 pots or 20 watercolours in one year, which of the following statements is true?", answer: "A", options: { A: "Ben has an absolute advantage in making watercolours", B: "Adrian has an absolute advantage in making pots", C: "Neither has an absolute advantage", D: "Adrian has an absolute advantage in making watercolours" } },
+      { n: 10, q: "Japan has a comparative advantage over Germany in the production of cars if", answer: "B", options: { A: "Japan can produce more cars than Germany", B: "The opportunity costs of car production are lower in Japan than Germany", C: "The variable costs of car production are lower in Japan than in Germany", D: "Germany has more efficient production than Japan in producing cars" } },
+      { n: 11, q: "Which one of the following measures would reduce competition from abroad?", answer: "D", options: { A: "A reduction in tariffs", B: "The elimination of existing import quotas", C: "The removal of subsidies to domestic producers", D: "A depreciation of the domestic currency" } },
+      { n: 12, q: "\"The UK economy has a positive marginal propensity to import goods and services\". This statement implies that:", answer: "B", options: { A: "As income rises, UK consumers tend to buy less imports", B: "As income rises, UK consumers tend to buy more imports", C: "As income falls, UK consumers tend to buy more imports", D: "As income rises, UK consumers tend to increase their savings" } },
+      { n: 13, q: "Which one of the following is a cause of government failure when trying to deal with the effects of externalities?", answer: "D", options: { A: "The pollution tax has a damaging effect on the distribution of income", B: "Producers who pollute pass on a tax to the consumer", C: "The tax is set at the wrong level to achieve a social optimum", D: "All of the above" } },
+      { n: 14, q: "Which one of the following arguments provides support for a government policy of offering grants to students in higher education?", answer: "C", options: { A: "Higher education cannot be supplied through the private sector market", B: "Higher education is a private consumption good as well as being a path to higher career earnings", C: "The social benefit of a better qualified workforce exceeds the private benefits to the students concerned", D: "Student grants will increase the funds available for research and teaching at the UK's major universities" } },
+      { n: 15, q: "Which one of the following is best described as a normative statement?", answer: "B", options: { A: "A reduction in spending on the NHS will result in some job losses", B: "Free health care should be provided to everyone", C: "A reduction in health care spending will have most impact on lower income households", D: "Extra funding for the NHS may involve some switching of spending from other services such as education or transport" } },
+      { n: 16, q: "Which one of the following is a positive statement?", answer: "A", options: { A: "Income inequality in the UK has increased over the last 30 years", B: "The rate of unemployment is too high", C: "The national minimum wage rate should be increased to GBP 5 per hour", D: "Nurses working in the National Health Service should have a maximum working week of 50 hours per week" } },
+      { n: 17, q: "A student works for a book shop during the holidays. She is offered the alternative of being paid GBP 100 per week in cash or choosing GBP 150 worth of books from the shelves. What is the opportunity cost to the student choosing the books?", answer: "C", options: { A: "GBP 50", B: "GBP 150", C: "GBP 100", D: "The alternative use to which her time could have been put" } },
+      { n: 18, q: "Unit elastic demand means elasticity is:", answer: "B", options: { A: "Greater than 1", B: "Equal to 1", C: "Less than 1", D: "0" } },
+      { n: 19, q: "The factors of production refer to:", answer: "D", options: { A: "Income and expenditure", B: "Needs and wants", C: "Government and firms", D: "Land, labour, capital and enterprise" } },
+      { n: 20, q: "If the price elasticity of demand for electricity is -0.4, and the government wants to reduce electricity usage by 5%, what change in price would be required to achieve this?", answer: "C", options: { A: "Raise the price by 8%", B: "Raise the price by 2%", C: "Raise the price by 12.5%", D: "Raise the price by 5%" } },
+      { n: 21, q: "A product has perfectly inelastic demand. What will happen to the quantity demanded if the price increases?", answer: "C", options: { A: "Total revenue will fall drastically", B: "Consumers will shift to substitute products", C: "Quantity demanded will remain unchanged", D: "Quantity demanded will decrease significantly" } },
+      { n: 22, q: "When average cost per unit declines as a result of a merger or integration of two businesses that are not producing the same type of products, the new firm experiences", answer: "B", options: { A: "Economies of scale", B: "Economies of scope", C: "Economies of hope", D: "Economies of expectation" } },
+      { n: 23, q: "Which of the following is not a variable cost in the short run?", answer: "B", options: { A: "Raw materials", B: "Capital spending on new technology", C: "The labour cost of part-time workers employed by the hour", D: "Energy costs" } },
+      { n: 24, q: "If 12 people are employed to produce a total product of 900 units then the average product is", answer: "C", options: { A: "Unknown", B: "70 units", C: "75 units", D: "90 units" } },
+      { n: 25, q: "The breakeven point or output of a business occurs when:", answer: "C", options: { A: "Price = Average variable cost", B: "Price = Average fixed cost", C: "Price = Average total cost", D: "Price = Marginal cost" } }
+    ];
+
+    let order = [...QUESTIONS];
+    const state = new Map();
+
+    const quiz = document.getElementById("quiz");
+    const score = document.getElementById("score");
+    const remaining = document.getElementById("remaining");
+
+    function updateStats() {
+      const correct = [...state.values()].filter(Boolean).length;
+      score.textContent = `Corecte: ${correct}/${QUESTIONS.length}`;
+      remaining.textContent = `Ramase: ${QUESTIONS.length - correct}`;
+    }
+
+    function render() {
+      quiz.innerHTML = "";
+      for (const item of order) {
+        const card = document.createElement("article");
+        card.className = "question-card";
+        card.dataset.question = item.n;
+
+        const head = document.createElement("div");
+        head.className = "question-head";
+        head.innerHTML = `<strong>Question ${item.n}</strong><span class="status" id="status-${item.n}">${state.get(item.n) ? "Corect" : "Nerezolvat"}</span>`;
+        if (state.get(item.n)) head.querySelector(".status").classList.add("correct");
+
+        const body = document.createElement("div");
+        body.className = "question-body";
+        const prompt = document.createElement("p");
+        prompt.className = "prompt";
+        prompt.textContent = item.q;
+        body.appendChild(prompt);
+
+        const options = document.createElement("div");
+        options.className = "options";
+        for (const [key, text] of Object.entries(item.options)) {
+          const btn = document.createElement("button");
+          btn.className = "option";
+          btn.type = "button";
+          btn.dataset.answer = key;
+          btn.innerHTML = `<span class="letter">${key}</span><span>${text}</span>`;
+          btn.addEventListener("click", () => answer(item, key, btn));
+          options.appendChild(btn);
+        }
+        body.appendChild(options);
+
+        const note = document.createElement("div");
+        note.className = "answer-note";
+        note.id = `note-${item.n}`;
+        note.textContent = `Corect: ${item.answer} - ${item.options[item.answer]}`;
+        if (state.get(item.n)) note.classList.add("show");
+        body.appendChild(note);
+
+        card.appendChild(head);
+        card.appendChild(body);
+        quiz.appendChild(card);
+      }
+      updateStats();
+    }
+
+    function answer(item, key, button) {
+      const card = button.closest(".question-card");
+      const status = document.getElementById(`status-${item.n}`);
+      const note = document.getElementById(`note-${item.n}`);
+      card.querySelectorAll(".option").forEach(el => el.classList.remove("tried"));
+
+      if (key === item.answer) {
+        state.set(item.n, true);
+        button.classList.add("correct");
+        status.textContent = "Corect";
+        status.className = "status correct";
+        note.classList.add("show");
+      } else {
+        button.classList.add("tried");
+        status.textContent = "Mai incearca";
+        status.className = "status try";
+        note.classList.remove("show");
+      }
+      updateStats();
+    }
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.clear();
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("shuffleBtn").addEventListener("click", () => {
+      order = [...order].sort(() => Math.random() - 0.5);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
